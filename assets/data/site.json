@@ -1,0 +1,37 @@
+{
+  "status": "Research proposal in preparation. Not yet funded.",
+  "contactEmail": "",
+  "updated": "27 December 2026",
+  "team": [
+    {
+      "name": "Muhammed Cavus",
+      "place": "Northumbria University",
+      "role": "City choices: where scarce cooling should go",
+      "confirmed": true
+    },
+    {
+      "name": "",
+      "place": "",
+      "role": "Project lead: how older people walk, choose and use places",
+      "confirmed": false
+    },
+    {
+      "name": "",
+      "place": "",
+      "role": "China lead: mapping dangerous heat",
+      "confirmed": false
+    },
+    {
+      "name": "",
+      "place": "",
+      "role": "Planted shade grown in composted city waste",
+      "confirmed": false
+    },
+    {
+      "name": "",
+      "place": "",
+      "role": "Environmental health and trial statistics",
+      "confirmed": false
+    }
+  ]
+}

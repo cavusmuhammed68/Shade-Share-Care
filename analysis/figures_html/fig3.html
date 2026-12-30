@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}svg{display:block;font-family:"Liberation Sans",Arial,sans-serif}</style><div id="r"></div>
+<script type="module">
+import {C,person,tree,sail,flats,refuge} from './art.js';
+const P='#7030A0', GY='#5B6475', t=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||25}" font-weight="${o.b?700:400}" fill="${o.c||C.ink}" text-anchor="${o.a||'start'}"${o.r?` transform="rotate(${o.r} ${x} ${y})"`:''}>${s}</text>`;
+const box=(x,y,w,h,c,f=.09,r=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#fff"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" fill-opacity="${f}" stroke="${c}" stroke-width="3"/>`;
+const bar=(x,y,w,c,s)=>`<path d="M${x} ${y+44}V${y+14}a14 14 0 0 1 14 -14H${x+w-14}a14 14 0 0 1 14 14V${y+44}z" fill="${c}"/>`+t(x+w/2,y+31,s,{b:1,a:'middle',c:'#fff',z:26});
+const chip=(x,y,w,k,s,c)=>`<rect x="${x}" y="${y}" width="${w}" height="42" rx="8" fill="#fff" stroke="${c}" stroke-opacity=".45" stroke-width="2"/>`+t(x+12,y+29,k,{b:1,z:22,c})+t(x+64,y+29,s,{z:23});
+const arr=(d,c=C.ink,w=4)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" marker-end="url(#a${c===C.alert?'r':'k'})"/>`;
+const gate=(x,y,s,a='middle',dx=0,dy=-22)=>`<path d="M${x} ${y-15}l15 15l-15 15l-15 -15z" fill="${C.alert}"/>`+t(x+dx,y+dy,s,{z:22,b:1,c:C.alert,a});
+let o=`<svg viewBox="0 0 1700 905" width="1700" height="905" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ak" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.ink}"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.4" markerHeight="5.4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.alert}"/></marker></defs>`;
+// side columns
+const side=(x,w,h,items,c)=>`<rect x="${x}" y="0" width="${w}" height="44" rx="8" fill="${c}"/>`+t(x+w/2,31,h,{b:1,a:'middle',c:'#fff',z:25})+items.map((s,i)=>`<rect x="${x}" y="${58+i*92}" width="${w}" height="80" rx="8" fill="#F1F3F7"/>`+s.split('|').map((q,j,A)=>t(x+w/2,58+i*92+(A.length>1?33+j*28:48),q,{a:'middle',z:23})).join('')).join('');
+o+=side(0,214,'We start from',['Climate, census|and street data','Heat death|estimates','Older residents|and carers','Wardens, faith|groups, libraries','Community|centres, Nantong','Funded studies|of cooled homes','Parks, trees,|garden waste'],GY);
+o+=side(1486,214,'Who uses it',['Older residents','Councils','Social|landlords','Health|agencies','Older people’s|centres, China','City planners','Other cities'],GY);
+// WP1, WP2
+o+=box(246,0,340,250,C.noon)+bar(246,0,340,C.noon,'WP1 Reach and heat')+chip(262,62,308,'T1.1','reach maps',C.noon)+chip(262,112,308,'T1.2','24 areas, 480 people',C.noon)+chip(262,162,308,'T1.3','baseline summer',C.noon)+t(416,232,'who, where, how far',{z:22,a:'middle',c:GY});
+o+=box(246,446,340,250,C.leaf)+bar(246,446,340,C.leaf,'WP2 Places and routes')+chip(262,508,308,'T2.1','co-design groups',C.leaf)+chip(262,558,308,'T2.2','shade, cooling, air',C.leaf)+chip(262,608,308,'T2.3','green walks, refuges',C.leaf)+t(416,678,'one design standard',{z:22,a:'middle',c:GY});
+// WP3
+o+=box(682,0,452,696,P,.07)+bar(682,0,452,P,'WP3 The trial');
+o+=t(908,82,'Birmingham 9, Newcastle 3, Nantong 12',{a:'middle',z:23})+`<circle cx="826" cy="124" r="25" fill="${P}"/>`+t(826,133,'24',{a:'middle',b:1,c:'#fff',z:26})+t(866,133,'areas, by lot',{z:22,c:GY});
+const gx=[696,840,984],gn=['In the building','Green refuge','Usual support'];
+gx.forEach((x,i)=>{o+=arr(`M826 150C826 176 ${x+69} 158 ${x+69} 190`,C.ink,3)+`<rect x="${x}" y="196" width="136" height="226" rx="10" fill="${['#DCE7FC','#E3F2E7','#F1F3F7'][i]}"/>`;});
+o+=`<g transform="translate(708 372) scale(.345)">${flats(0,0,{bays:3,floors:2,bw:84,fh:80,home:null,heat:.9})}</g>`;
+o+=`<g transform="translate(850 372) scale(.385)">${tree(56,0,.95,false)}${refuge(128,0,{w:170,label:''})}</g>`;
+o+=`<g transform="translate(1052 372) scale(1.05)"><rect x="-23" y="-104" width="46" height="84" rx="8" fill="${C.ink}"/><rect x="-18" y="-94" width="36" height="58" fill="#fff"/><circle cx="0" cy="-28" r="4" fill="#fff"/><path d="M-10 -72h20M-10 -62h20M-10 -52h12" stroke="${C.ink}" stroke-width="3"/></g>`;
+gx.forEach((x,i)=>o+=t(x+68,224,'8 areas',{a:'middle',z:22,c:GY})+t(x+68,408,gn[i],{a:'middle',b:1,z:18.6}));
+o+=arr('M908 424V452',C.ink,3)+t(908,482,'two summers, same measures',{a:'middle',b:1,z:23,c:P});
+[['heat each person meets',696,496,424],['sleep, symptoms',696,546,207],['visits, reasons',913,546,207],['energy, cost',696,596,207],['who is missed',913,596,207]].forEach(([s,x,y,w])=>o+=`<rect x="${x}" y="${y}" width="${w}" height="42" rx="8" fill="#fff" stroke="${P}" stroke-opacity=".45" stroke-width="2"/>`+t(x+w/2,y+29,s,{a:'middle',z:23}));
+o+=t(908,676,'care at home for those who cannot come',{a:'middle',z:22,c:GY});
+// WP4
+o+=box(1222,150,232,400,C.shade)+bar(1222,150,232,C.shade,'WP4 City choices')+chip(1234,212,208,'T4.1','cost, energy',C.shade)+chip(1234,262,208,'T4.2','FairReach',C.shade);
+o+=`<g transform="translate(1240 326)"><path d="M0 0V128H196" fill="none" stroke="${GY}" stroke-width="3"/><path d="M4 126C34 60 88 26 194 16" fill="none" stroke="${C.shade}" stroke-width="5"/><path d="M4 126C54 92 108 66 194 56" fill="none" stroke="${C.noon}" stroke-width="5"/>${t(192,6,'best',{z:20,a:'end',b:1,c:C.shade})}${t(192,86,'fair',{z:20,a:'end',b:1,c:C.noon})}</g>`+t(1338,488,'homes, rooms,',{a:'middle',z:23})+t(1338,516,'refuges: which mix?',{a:'middle',z:23});
+// WP5
+o+=`<rect x="246" y="752" width="1208" height="108" rx="14" fill="${C.ink}"/>`+t(274,797,'WP5 Governance, exchange and uptake',{b:1,c:'#fff',z:27})+t(274,834,'UK–China visits and mentors',{c:'#D9DEE8',z:23})+t(650,834,'public harms register',{c:'#D9DEE8',z:23})+t(955,834,'guide, design standard, training pack',{c:'#D9DEE8',z:23});
+// flows
+o+=arr('M216 130H240')+arr('M216 570H240')+arr('M586 124H676')+gate(630,124,'Gate 1')+arr('M416 250V440')+t(430,336,'areas, routes,',{z:22,c:GY})+t(430,362,'baseline heat',{z:22,c:GY});
+o+=arr('M586 570H676')+gate(630,570,'Gate 2')+arr('M1134 330H1216')+gate(1174,330,'Gate 3');
+o+=arr('M1338 550V724H416V702',C.alert,3.5)+t(1322,650,'keep, change',{z:22,c:C.alert,b:1,a:'end'})+t(1322,676,'or stop',{z:22,c:C.alert,b:1,a:'end'})+arr('M1454 330H1480')+arr('M1454 806H1480');
+o+=`<path d="M107 706V884H1593V706" fill="none" stroke="${GY}" stroke-width="3" stroke-dasharray="3 8" stroke-linecap="round" marker-start="url(#ak)"/>`+t(850,900,'the same people from first map to final guide',{a:'middle',z:22,c:GY}).replace('<text','<text paint-order="stroke" stroke="#fff" stroke-width="16"');
+document.getElementById('r').innerHTML=o+'</svg>';
+</script>

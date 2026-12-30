@@ -1,0 +1,22 @@
+// UK and China: an animated globe-side view with land only. No borders are drawn.
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mx = (lo) => lo / 360 + .5, my = (la) => .5 - Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) / (2 * Math.PI);
+export const CITIES = { birmingham: [-1.9, 52.48], newcastle: [-1.61, 54.97], nantong: [120.89, 31.98] };
+export class World {
+  constructor(cv, land) { this.cv = cv; this.t = 0; this.land = land.map((r) => { const o = []; for (let i = 0; i < r.length; i += 2) o.push([mx(r[i] / 10), my(Math.max(-60, Math.min(80, r[i + 1] / 10)))]); return o; }); new ResizeObserver(() => requestAnimationFrame(() => { this.base = null; this.draw(); })).observe(cv); this.recs = Object.keys(CITIES).flatMap((c, k) => [...Array(16)].map((_, i) => ({ c, r: 9 + (i * 37 % 13) * 1.5, a: i * 2.4 + k, v: .35 + (i % 5) * .09 }))); }
+  size() { const w = this.cv.clientWidth, h = this.cv.clientHeight, q = Math.min(2, devicePixelRatio || 1); if (!w || !h) return false; this.w = w; this.h = h; this.q = q; this.cv.width = Math.round(w * q); this.cv.height = Math.round(h * q); const p = this.pad ? this.pad() : { left: 20, right: 20, top: 20, bottom: 20 }, x0 = mx(-14), x1 = mx(134), y0 = my(66), y1 = my(8), s = Math.min((w - p.left - p.right) / (x1 - x0), (h - p.top - p.bottom) / (y1 - y0)); this.s = s; this.ox = p.left + (w - p.left - p.right - (x1 - x0) * s) / 2 - x0 * s; this.oy = p.top + (h - p.top - p.bottom - (y1 - y0) * s) / 2 - y0 * s; return true; }
+  at(c) { const [a, b] = CITIES[c]; return [mx(a) * this.s + this.ox, my(b) * this.s + this.oy]; }
+  ground() {                                                            // land as a field of dots, so the map says "place", not "territory"
+    const b = this.base = document.createElement('canvas'); b.width = this.cv.width; b.height = this.cv.height; const c = b.getContext('2d'); c.scale(this.q, this.q); c.beginPath(); for (const r of this.land) r.forEach(([x, y], i) => (i ? c.lineTo(x * this.s + this.ox, y * this.s + this.oy) : c.moveTo(x * this.s + this.ox, y * this.s + this.oy))); c.fillStyle = css('--land'); c.fill('nonzero'); c.save(); c.clip('nonzero'); c.fillStyle = css('--landdot'); const g = 9; for (let y = 0; y < this.h; y += g) for (let x = (Math.round(y / g) % 2) * g / 2; x < this.w; x += g) { c.beginPath(); c.arc(x, y, 1.25, 0, 7); c.fill(); } c.restore();
+  }
+  arc(a, b, up) { const [x0, y0] = this.at(a), [x1, y1] = this.at(b), d = Math.hypot(x1 - x0, y1 - y0); return { x0, y0, x1, y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 - d * up }; }
+  on(q, u) { const v = 1 - u; return [v * v * q.x0 + 2 * v * u * q.cx + u * u * q.x1, v * v * q.y0 + 2 * v * u * q.cy + u * u * q.y1]; }
+  tick(dt) { this.t += dt; this.draw(); }
+  draw() {
+    if (!this.base) { if (!this.size()) return; this.ground(); } const c = this.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.cv.width, this.cv.height); c.drawImage(this.base, 0, 0); c.setTransform(this.q, 0, 0, this.q, 0, 0); const hot = css('--hot'), cool = css('--cool'), leaf = css('--leaf'), ink = css('--ink');
+    [['birmingham', 'nantong', .34, leaf, 1], ['nantong', 'birmingham', -.12, cool, 1], ['newcastle', 'nantong', .25, leaf, .5], ['nantong', 'newcastle', -.03, cool, .5]].forEach(([a, b, up, col, w], k) => {
+      const q = this.arc(a, b, a === 'nantong' ? -up : up); c.strokeStyle = col; c.globalAlpha = .3 * w + .12; c.lineWidth = 1.6; c.beginPath(); c.moveTo(q.x0, q.y0); c.quadraticCurveTo(q.cx, q.cy, q.x1, q.y1); c.stroke(); for (let i = 0; i < 7; i++) { const u = (this.t * .085 + i / 7 + k * .07) % 1; for (let j = 0; j < 7; j++) { const e = u - j * .007; if (e < 0) continue; const [x, y] = this.on(q, e); c.globalAlpha = (1 - j / 7) * w * Math.min(1, u * 9, (1 - u) * 9); c.fillStyle = col; c.beginPath(); c.arc(x, y, 3.1 - j * .3, 0, 7); c.fill(); } } });
+    c.globalAlpha = 1; for (const r of this.recs) { const [x, y] = this.at(r.c), a = r.a + this.t * r.v; c.globalAlpha = .9; c.fillStyle = hot; c.beginPath(); c.arc(x + Math.cos(a) * r.r, y + Math.sin(a) * r.r * .8, 1.6, 0, 7); c.fill(); } c.globalAlpha = 1;
+    for (const n of Object.keys(CITIES)) { const [x, y] = this.at(n), p = (this.t * .5 + n.length * .13) % 1; c.strokeStyle = ink; c.globalAlpha = (1 - p) * .6; c.lineWidth = 1.4; c.beginPath(); c.arc(x, y, 6 + p * 26, 0, 7); c.stroke(); c.globalAlpha = 1; c.fillStyle = ink; c.beginPath(); c.arc(x, y, 4.4, 0, 7); c.fill(); }
+  }
+}

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#fff}svg{display:block;font-family:"Liberation Sans",Arial,sans-serif}</style><div id="r"></div>
+<script type="module">
+import {C,person,tree,sail,bench,tap,sunDisc,flats,refuge} from './art.js';
+const G=478, t=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||27}" font-weight="${o.b?700:400}" fill="${o.c||C.ink}" text-anchor="${o.a||'start'}">${s}</text>`;
+let o=`<svg viewBox="0 0 1700 748" width="1700" height="748" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF4D3"/><stop offset="1" stop-color="#FFFDF6"/></linearGradient><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.ink}"/></marker></defs>`;
+o+=`<rect y="64" width="1700" height="${G-64}" fill="url(#sky)"/>`+sunDisc(640,138,36);
+o+=`<rect y="${G}" width="1700" height="16" fill="#C9CFD9"/><rect x="430" y="${G}" width="330" height="16" fill="${C.sun}"/>`;
+// headings
+const H=(x,w,n,s,c)=>`<rect x="${x}" y="0" width="${w}" height="50" fill="${c}"/>`+t(x+w/2,34,s,{z:28,b:1,a:'middle',c:c===C.sun?C.ink:'#fff'});
+o+=H(0,404,1,'At home and in the building',C.ink)+H(414,876,2,'The walk',C.sun)+H(1300,400,3,'In the neighbourhood',C.shade);
+// scene
+o+=flats(32,G,{bays:4,floors:3,bw:80,fh:82,home:[2,0],heat:.95});
+o+=`<g stroke="${C.sun}" stroke-width="5" stroke-linecap="round" opacity=".9">${[[596,180,440,240],[602,192,440,304],[612,202,452,372]].map(q=>`<path d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}"/>`).join('')}</g>`;
+o+=person(560,G,{s:1.12,stick:true,coat:C.alert});
+o+=sail(770,G,190,168)+bench(832,G,.95)+tree(1056,G,1.02)+person(1000,G,{s:1.12,stick:true,coat:C.shade})+tap(1150,G,.95)+tree(1226,G,.86);
+o+=refuge(1352,G,{w:306});
+// labels in scene
+o+=t(498,G-122,'no shade',{z:25,c:C.alert,b:1,a:'middle'}).replace(`x="498"`,`x="565"`);
+o+=t(955,214,'shade, seats, water, planting',{z:25,c:C.leaf,b:1,a:'middle'});
+// heat felt strip
+o+='<g transform="translate(0 -42)">';
+const y0=742,yT=574; 
+const hot=[[0,592],[180,588],[404,606]], walk1=[[414,606],[520,582],[640,576],[760,576],[960,578],[1160,580],[1290,592]], walk2=[[760,576],[830,622],[960,640],[1160,644],[1290,650]];
+const P=a=>a.map((q,i)=>(i?'L':'M')+q[0]+' '+q[1]).join('');
+o+=`<path d="${P(hot)}L404 ${y0}L0 ${y0}z" fill="${C.noon}" opacity=".85"/><path d="M0 ${y0}V690H404V${y0}z" fill="${C.sky}"/>`;
+o+=`<path d="${P(walk1)}L1290 ${y0}L414 ${y0}z" fill="${C.noon}" opacity=".32"/><path d="M414 606L520 582L640 576L760 576L830 622L960 640L1160 644L1290 650V${y0}H414z" fill="${C.noon}" opacity=".72"/><path d="M1300 690H1700V${y0}H1300z" fill="${C.sky}"/>`;
+o+=`<path d="${P(walk1)}" fill="none" stroke="${C.alert}" stroke-width="4" stroke-dasharray="12 8"/><path d="M414 606L520 582L640 576L760 576L830 622L960 640L1160 644L1290 650" fill="none" stroke="${C.ink}" stroke-width="4"/>`;
+o+=`<path d="M0 668H1700" stroke="${C.ink}" stroke-width="2.5" stroke-dasharray="4 7"/>`+t(1690,660,'26°C',{z:24,a:'end',b:1});
+o+=t(16,646,'hot flat',{b:1,z:25})+t(16,728,'cool shared room',{b:1,z:25,c:C.shade})+t(1316,728,'cool refuge',{b:1,z:25,c:C.shade})+t(1010,568,'exposed walk',{z:25,b:1,c:C.alert})+t(985,694,'shaded walk',{z:25,b:1});
+o+=t(1316,600,'heat felt',{z:25,c:'#5B6475'})+`<path d="M1440 604V566" stroke="#5B6475" stroke-width="3" marker-end="url(#ar)"/>`;
+// distance axis
+const X=m=>414+m/550*876; o+=`<path d="M414 ${y0+6}H1290" stroke="${C.ink}" stroke-width="2.5"/>`+[[0,'0 m'],[137,'2½ min'],[275,'5 min'],[412,'7½ min'],[550,'10 min, 550 m']].map(([m,s],i)=>`<path d="M${X(m)} ${y0}v12" stroke="${C.ink}" stroke-width="2.5"/>`+t(X(m),y0+38,s,{z:24,a:i?'middle':'start'})).join('');
+o+=t(202,y0+38,'one minute',{z:24,a:'middle'});
+document.getElementById('r').innerHTML=o+'</g></svg>';
+</script>

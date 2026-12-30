@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><style>:root{--ink:#101F3C;--page:#FFFFFF;--hot:#E5761B;--alert:#BE1E37;--blk-ground:#F2ECDD;--blk-sun:#FBE3A6;--blk-path:#E3E8F3;--blk-road:#DAD5CB;--blk-cast:#33518F;--blk-shade:#1F4FBF}
+body{margin:0;background:#fff;font-family:"Liberation Sans",Arial,sans-serif;color:var(--ink)}#fig{width:1700px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.p{position:relative}.h{font-weight:700;font-size:32px;padding:9px 0 8px;text-align:center;color:#fff}canvas{display:block;width:100%;height:330px;background:linear-gradient(#EEF3FB,#fff 75%)}.n{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border-top:3px solid var(--c);padding:10px 6px 0}.n b{font-size:46px;letter-spacing:-1px;color:var(--c);white-space:nowrap}.n span{font-size:24.5px;line-height:1.16}</style>
+<div id="fig"></div>
+<script type="module">
+import { Block } from '../../assets/js/block.js';
+const D=[['Today','#BE1E37','38°C','peak in a west-facing flat'],['Shade','#2C7A55','32°C','in the same flat with outside shade'],['Share','#1F4FBF','20','people keep cool in one shaded room'],['Care','#7030A0','1 in 8','live near no park or public place']];
+document.getElementById('fig').innerHTML=D.map(([h,c,n,t])=>`<div class="p" style="--c:${c}"><div class="h" style="background:${c}">${h}</div><canvas></canvas><div class="n"><b>${n}</b><span>${t}</span></div></div>`).join('');
+await new Promise(r=>setTimeout(r,300));
+document.querySelectorAll('canvas').forEach((cv,i)=>{ const b=new Block(cv,null); b.still=false; for(let s=0;s<=i;s++){ b.set(s); for(let k=0;k<(s===i?[60,70,150,150][i]:120);k++) b.tick(.05); } });
+document.body.insertAdjacentHTML('beforeend','<svg style="display:none"></svg>');
+</script>
